@@ -2,139 +2,99 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
 function Navbar2() {
+  const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const { logout, isAuthenticated, user } = useAuth();
 
   return (
-    <nav className="bg-gray-800">
-      <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
+    <nav className="bg-gradient-to-r from-gray-900 via-black to-gray-900 shadow-lg">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative flex h-16 items-center justify-between">
-          {/* Botón del menú móvil */}
+          {/* Menú móvil */}
           <div className="absolute inset-y-0 left-0 flex items-center sm:hidden">
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              type="button"
-              className="relative inline-flex items-center justify-center rounded-md p-2 text-gray-400 hover:bg-gray-700 hover:text-white focus:ring-2 focus:ring-white focus:outline-none"
-              aria-controls="mobile-menu"
-              aria-expanded={menuOpen}
+              className="inline-flex items-center justify-center rounded-md p-2 text-gray-300 hover:bg-gray-700 hover:text-white focus:outline-none"
             >
-              <span className="sr-only">Open main menu</span>
               {menuOpen ? (
-                <svg
-                  className="size-6"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  fill="none"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               ) : (
-                <svg
-                  className="size-6"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  fill="none"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 6h18M3 12h18m-18 6h18"
-                  />
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18M3 12h18M3 18h18" />
                 </svg>
               )}
             </button>
           </div>
 
-          {/* Links del menú */}
+          {/* Logo + Links */}
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
-            <div className="flex shrink-0 items-center">
-              <img
-                className="h-8 w-auto"
-                src="https://tailwindui.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
-                alt="Logo"
-              />
+            <div className="flex flex-shrink-0 items-center text-purple-400 font-bold text-xl">
+              🌊 FAPPSC
             </div>
-            <div className="hidden sm:ml-6 sm:block">
-              <div className="flex space-x-4">
-                <a
-                  href="/notes"
-                  className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white"
-                >
-                  Notes
-                </a>
-                <a
-                  href="/add-note"
-                  className="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-                >
-                  Create Note
-                </a>
-              </div>
+            <div className="hidden sm:ml-6 sm:flex sm:space-x-6">
+              <a href="/" className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                Home
+              </a>
+              <a href="/about" className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                About
+              </a>
+              <a href="/notes" className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                Notas
+              </a>
             </div>
           </div>
-          <div>
-            <h1 className="font-bold rounded-md px-3 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white">
-              {user.username}
-            </h1>
-          </div>
-          {/* Dropdown del perfil */}
+
+          {/* Avatar + Dropdown */}
           <div className="relative ml-3">
             <button
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="relative flex rounded-full bg-gray-800 text-sm focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800"
+              className="flex rounded-full bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
-              <img
-                className="size-8 rounded-full"
-                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                alt="User"
-              />
+              {user?.avatar ? (
+                <img className="h-10 w-10 rounded-full" src={user.avatar} alt="avatar" />
+              ) : (
+                <div className="h-10 w-10 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold">
+                  {user?.username ? user.username.charAt(0).toUpperCase() : "U"}
+                </div>
+              )}
             </button>
 
             {dropdownOpen && (
-              <div className="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5">
-                <a
-                  href="/profile"
-                  className="block px-4 py-2 text-sm text-gray-700"
-                >
-                  Your Profile
-                </a>
-
-                <a
-                  href="/"
-                  onClick={() => {
-                    logout();
-                  }}
-                  className="block px-4 py-2 text-sm text-gray-700"
-                >
-                  Sign out
-                </a>
+              <div className="absolute right-0 mt-2 w-48 rounded-md bg-gray-800 shadow-lg ring-1 ring-black ring-opacity-5">
+                <div className="py-1">
+                  <a href="/profile" className="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">
+                    Perfil
+                  </a>
+                  <a href="/settings" className="block px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">
+                    Configuración
+                  </a>
+                  <button
+                    onClick={logout}
+                    className="block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700"
+                  >
+                    Cerrar sesión
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Menú móvil */}
+      {/* Menú móvil expandido */}
       {menuOpen && (
-        <div className="sm:hidden" id="mobile-menu">
+        <div className="sm:hidden">
           <div className="space-y-1 px-2 pt-2 pb-3">
-            <a
-              href="/"
-              className="block rounded-md bg-gray-900 px-3 py-2 text-base font-medium text-white"
-            >
+            <a href="/" className="block rounded-md px-3 py-2 text-gray-300 hover:text-white">
               Home
             </a>
-            <a
-              href="/"
-              className="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-            >
+            <a href="/about" className="block rounded-md px-3 py-2 text-gray-300 hover:text-white">
               About
+            </a>
+            <a href="/notes" className="block rounded-md px-3 py-2 text-gray-300 hover:text-white">
+              Notas
             </a>
           </div>
         </div>

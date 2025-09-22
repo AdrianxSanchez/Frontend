@@ -1,105 +1,76 @@
-import { createContext, useState, useContext, useEffect } from "react";
-import { registerRequest, loginRequest, verifyTokenRequest } from "../api/auth";
-
-import Cookies from "js-cookie";
-import axios from "axios";
+// src/context/AuthContext.js
+import { createContext, useContext, useState, useEffect } from "react";
+import { registerRequest, loginRequest } from "../api/auth";
 
 export const AuthContext = createContext();
 
+// ✅ Hook para usar el contexto
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAth must be used within an AuthProvider");
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 };
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const signup = async (user) => {
+  // 🔹 Registrar usuario
+  const signup = async (userData) => {
     try {
-      const res = await registerRequest(user);
-      console.log(res.data);
-      setUser(res.data);
+      const res = await registerRequest(userData);
+      console.log("Respuesta signup:", res);
+      setUser(res.user); // ✅ ahora usamos res.user, no res.data.user
       setIsAuthenticated(true);
-    } catch (error) {
-      setErrors(error.response.data);
+    } catch (err) {
+      console.error("Error en registro:", err.response?.data || err.message);
+      setIsAuthenticated(false);
     }
   };
 
+  // 🔹 Login usuario
+  const signin = async (userData) => {
+    try {
+      const res = await loginRequest(userData);
+      console.log("Respuesta login:", res);
+      setUser(res.user); // ✅ ahora usamos res.user
+      setIsAuthenticated(true);
+    } catch (err) {
+      console.error("Error en login:", err.response?.data || err.message);
+      setIsAuthenticated(false);
+    }
+  };
+
+  // 🔹 Logout
   const logout = () => {
-    Cookies.remove("token");
-    setIsAuthenticated(false);
     setUser(null);
+    setIsAuthenticated(false);
+    localStorage.removeItem("user");
   };
-  const signin = async (user) => {
-    try {
-      const res = await loginRequest(user);
-      console.log(res.data);
-      setUser(res.data);
+
+  // 🔹 Verificar si hay sesión guardada en localStorage
+  useEffect(() => {
+    const savedUser = localStorage.getItem("user");
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
       setIsAuthenticated(true);
-    } catch (error) {
-      console.log(error);
-      if (Array.isArray(error.response.data)) {
-        return setErrors(error.response.data);
-      }
-      setErrors([error.response.data.message]);
     }
-  };
-  useEffect(() => {
-    if (errors.length > 0) {
-      const timer = setTimeout(() => {
-        setErrors([]);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [errors]);
-
-  useEffect(() => {
-    async function checkLogin() {
-      const cookies = Cookies.get();
-      if (!cookies.token) {
-        setIsAuthenticated(false);
-        setLoading(false);
-        setUser(null);
-        return;
-      }
-      try {
-        const res = await verifyTokenRequest(cookies.token);
-        if (!res.data) {
-          setIsAuthenticated(false);
-          setLoading(false);
-          return;
-        }
-
-        setIsAuthenticated(true);
-        setUser(res.data);
-        setLoading(false);
-        return;
-      } catch (error) {
-        setIsAuthenticated(false);
-        setUser(null);
-        setLoading(false);
-      }
-    }
-    checkLogin();
+    setLoading(false);
   }, []);
+
+  // 🔹 Guardar en localStorage cuando cambia el usuario
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem("user", JSON.stringify(user));
+    } else {
+      localStorage.removeItem("user");
+    }
+  }, [user]);
 
   return (
     <AuthContext.Provider
-      value={{
-        signup,
-        signin,
-        logout,
-        loading,
-        user,
-        isAuthenticated,
-        errors,
-      }}
+      value={{ user, isAuthenticated, signup, signin, logout, loading }}
     >
       {children}
     </AuthContext.Provider>

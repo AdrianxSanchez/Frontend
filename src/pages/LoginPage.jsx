@@ -4,62 +4,70 @@ import { useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
 function LoginPage() {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm();
-  const { signin, isAuthenticated, errors: signinErrors } = useAuth();
+  const { signin, isAuthenticated, errors: loginErrors } = useAuth();
+  const { register, handleSubmit, formState: { errors } } = useForm();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) navigate("/notes");
+    if (isAuthenticated) navigate("/");
   }, [isAuthenticated]);
 
   const onSubmit = handleSubmit(async (values) => {
-    signin(values);
+    await signin(values);
   });
+
   return (
-    <div className="flex h-[calc(100vh-100px)] items-center justify-center">
-      <div className="bg-zinc-800 max-w-md p-10 rounded-md m-2">
-        <h1 className="text-2xl font-bold">Login</h1>
-        {signinErrors.map((error, i) => (
-          <div className="bg-red-500 p-2 text-white m-2" key={i}>
-            {error}
-          </div>
+    <div className="relative flex items-center justify-center min-h-screen bg-gradient-to-br from-black via-purple-950 to-black overflow-hidden">
+      <div className="absolute inset-0 -z-10 animate-gradient">
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_left,_#6d28d9,_transparent_40%)] opacity-40 animate-pulse"></div>
+        <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_bottom_right,_#9333ea,_transparent_40%)] opacity-30 animate-pulse delay-1000"></div>
+      </div>
+
+      <div className="w-full max-w-md bg-gray-900/70 backdrop-blur-xl rounded-2xl shadow-2xl p-8">
+        <h1 className="text-3xl font-bold text-center mb-6 text-white">Inicia sesión</h1>
+
+        {loginErrors && loginErrors.length > 0 && loginErrors.map((error, i) => (
+          <p key={i} className="text-red-400 text-sm text-center mb-2">{error}</p>
         ))}
-        <form onSubmit={onSubmit}>
-          <input
-            type="email"
-            {...register("email", { required: true })}
-            className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
-            placeholder="Email"
-          />
-          {errors.email && <p className="text-red-500">Email is required</p>}
-          <input
-            type="password"
-            {...register("password", { required: true })}
-            className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
-            placeholder="Password"
-          />
-          {errors.password && (
-            <p className="text-red-500">Password is required</p>
-          )}
+
+        <form onSubmit={onSubmit} className="space-y-5">
+          <div>
+            <label className="block text-sm font-medium text-gray-300">Email</label>
+            <input
+              type="email"
+              {...register("email", { required: true })}
+              placeholder="tuemail@correo.com"
+              className="w-full mt-1 px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:ring-2 focus:ring-purple-500"
+            />
+            {errors.email && <p className="text-red-400 text-sm mt-1">El email es requerido</p>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-300">Contraseña</label>
+            <input
+              type="password"
+              {...register("password", { required: true })}
+              placeholder="********"
+              className="w-full mt-1 px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:ring-2 focus:ring-purple-500"
+            />
+            {errors.password && <p className="text-red-400 text-sm mt-1">La contraseña es requerida</p>}
+          </div>
+
           <button
-            className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             type="submit"
+            className="w-full py-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold shadow-lg hover:from-purple-700 hover:to-pink-700 transition-all"
           >
-            Login
+            Iniciar sesión
           </button>
         </form>
-        <p className="flex gap-x-2 justify-between">
-          Don`t have an account?{" "}
-          <Link to="/register" className="text-sky-500">
-            Sign up
-          </Link>
+
+        <p className="text-center text-gray-400 mt-4">
+          ¿No tienes cuenta?{" "}
+          <Link to="/register" className="text-purple-400 hover:text-purple-300">Regístrate aquí</Link>
         </p>
       </div>
     </div>
   );
 }
+
 export default LoginPage;

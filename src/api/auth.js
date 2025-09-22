@@ -1,17 +1,18 @@
+// src/api/auth.js
 import axios from "./axios.js";
 
+// 🔹 Registro de usuario
 export const registerRequest = (user) =>
-  axios.post(`/register`, user, {
-    headers: {
-      "Content-Type": "application/json", // Asegura que se envíe en formato JSON
-    },
-  });
+  axios.post("/register", user).then((res) => res.data);
 
+// 🔹 Inicio de sesión
 export const loginRequest = (user) =>
-  axios.post(`/login`, user, {
-    headers: {
-      "Content-Type": "application/json", // Asegura que se envíe en formato JSON
-    },
-  });
+  axios.post("/login", user).then((res) => res.data);
 
-export const verifyTokenRequest = () => axios.get("/verify");
+// 🔹 Verificación del token
+export const verifyTokenRequest = () =>
+  axios.get("/verify").then((res) => res.data);
+
+// 🔹 Cerrar sesión
+export const logoutRequest = () =>
+  axios.post("/logout").then((res) => res.data);
